@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $N\\ge 1$ be the number of species and $n\\ge 2$ the number of particles. Set $W=\\{1,\\ldots,N\\}^n$ and choose a parameter $\\mu_a\\in[0,1]$ for each species $a$.",
+      "id": "species-and-parameters",
+      "lean_fragment": "  ∀ (N n j k : ℕ), 1 ≤ N → 2 ≤ n → 1 ≤ j →\n    j + k + 1 ≤ n → ∀ μ : Fin N → ℝ, (∀ a, 0 ≤ μ a ∧ μ a ≤ 1) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "B_{\\pi,\\nu}=\\begin{cases}\n\\mu_a & \\pi=\\nu=(a,a),\\\\\n1 & \\pi=(\\nu_2,\\nu_1),\\ \\nu_1<\\nu_2,\\\\\n0 & \\text{otherwise},\n\\end{cases}",
+      "id": "local-B",
+      "lean_fragment": "noncomputable def LeeReductionTarget.weight {N : ℕ} (μ : Fin N → ℝ) (a b : Fin N) : ℝ :=\n  if a = b then μ a else if b < a then 1 else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "B'_{\\pi,\\nu}=\\begin{cases}\n1-\\mu_a & \\pi=\\nu=(a,a),\\\\\n1 & \\pi=(\\nu_2,\\nu_1),\\ \\nu_1>\\nu_2,\\\\\n0 & \\text{otherwise}.\n\\end{cases}",
+      "id": "local-Bprime",
+      "lean_fragment": "noncomputable def LeeReductionTarget.weightPrime {N : ℕ} (μ : Fin N → ℝ) (a b : Fin N) : ℝ :=\n  if a = b then 1 - μ a else if a < b then 1 else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a block beginning at position $j$, put\n$$\n\\mathcal B_i=I_N^{\\otimes(j+i-2)}\\otimes B\\otimes I_N^{\\otimes(n-j-i)},\\qquad\n\\mathcal B'_i=I_N^{\\otimes(j+i-2)}\\otimes B'\\otimes I_N^{\\otimes(n-j-i)}\n$$\nwhen $1\\le i\\le n-j$. These are real matrices indexed by $W$; they act at positions $j+i-1,j+i$ (numbered from $1$).",
+      "id": "adjacent-embeddings",
+      "lean_fragment": "def LeeReductionTarget.swapWord {N n : ℕ} (s : ℕ) (h : s + 1 < n)\n    (w : Fin n → Fin N) : Fin n → Fin N :=\n  w ∘ Equiv.swap ⟨s, by omega⟩ ⟨s + 1, h⟩\n\nnoncomputable def LeeReductionTarget.calB {N n : ℕ} (μ : Fin N → ℝ)\n    (j i : ℕ) : Matrix (Fin n → Fin N) (Fin n → Fin N) ℝ := by\n  classical\n  exact if h : j + i - 2 + 1 < n then\n    fun π ν =>\n      if LeeReductionTarget.swapWord (j + i - 2) h π = ν then\n        LeeReductionTarget.weight μ (π ⟨j + i - 2, by omega⟩) (π ⟨j + i - 2 + 1, h⟩)\n      else 0\n    else 0\n\nnoncomputable def LeeReductionTarget.calBprime {N n : ℕ} (μ : Fin N → ℝ)\n    (j i : ℕ) : Matrix (Fin n → Fin N) (Fin n → Fin N) ℝ := by\n  classical\n  exact if h : j + i - 2 + 1 < n then\n    fun π ν =>\n      if LeeReductionTarget.swapWord (j + i - 2) h π = ν then\n        LeeReductionTarget.weightPrime μ (π ⟨j + i - 2, by omega⟩) (π ⟨j + i - 2 + 1, h⟩)\n      else 0\n    else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$\\mathfrak A_0=I_{N^n}$",
+      "id": "initial-pivot",
+      "lean_fragment": "noncomputable def LeeReductionTarget.A {N n : ℕ} (μ : Fin N → ℝ)\n    (j : ℕ) : ℕ → Matrix (Fin n → Fin N) (Fin n → Fin N) ℝ\n  | 0 => 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\mathfrak A_k=I_{N^n}-\\mathcal B_{k+1}\\mathfrak A_{k-1}^{-1}\\mathcal B'_k\\qquad(k\\ge1).\n$$",
+      "id": "recursive-pivot",
+      "lean_fragment": "noncomputable def LeeReductionTarget.A {N n : ℕ} (μ : Fin N → ℝ)\n    (j : ℕ) : ℕ → Matrix (Fin n → Fin N) (Fin n → Fin N) ℝ\n  | 0 => 1\n  | k + 1 => 1 - LeeReductionTarget.calB μ j (k + 2) * (LeeReductionTarget.A μ j k)⁻¹ * LeeReductionTarget.calBprime μ j (k + 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that for every $N,n,j,k$ with $N\\ge1$, $n\\ge2$, $j\\ge1$, $k\\ge0$, and $j+k+1\\le n$, and every $\\mu\\in[0,1]^N$, the recursion is well-defined through step $k$ and $\\mathfrak A_k$ is invertible.",
+      "id": "universal-invertibility",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (N n j k : ℕ), 1 ≤ N → 2 ≤ n → 1 ≤ j →\n    j + k + 1 ≤ n → ∀ μ : Fin N → ℝ, (∀ a, 0 ≤ μ a ∧ μ a ≤ 1) →\n      IsUnit (LeeReductionTarget.A (n := n) μ j k)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-d8824c54d2f09fa6704e3db19731d3319b771213",
+  "reading": {
+    "en": {
+      "contribution": "The target encodes the full closed-cube conjecture as invertibility of finite real matrices indexed by species words, with explicit local entries, adjacent embeddings, and elimination recursion.",
+      "credit": "Eunghyun Lee posed the conjecture in Remark 3.1 of arXiv:2604.12136v1 and verified binary and special composition cases in the same version. TrureTuring’s fixed LeeReductionInvertibility.result proves the full matrix claim.",
+      "motivation": "Invertibility is the remaining hypothesis in Lee’s reduction of many-particle dynamics to two-particle interactions. The paper establishes the associated Yang–Baxter identity separately.",
+      "statement": "Let $N\\ge 1$ be the number of species and $n\\ge 2$ the number of particles. Set $W=\\{1,\\ldots,N\\}^n$ and choose a parameter $\\mu_a\\in[0,1]$ for each species $a$. Define two real $N^2\\times N^2$ matrices $B$ and $B'$ with rows $\\pi=(\\pi_1,\\pi_2)$ and columns $\\nu=(\\nu_1,\\nu_2)$ indexed by pairs of species:\n$$\nB_{\\pi,\\nu}=\\begin{cases}\n\\mu_a & \\pi=\\nu=(a,a),\\\\\n1 & \\pi=(\\nu_2,\\nu_1),\\ \\nu_1<\\nu_2,\\\\\n0 & \\text{otherwise},\n\\end{cases}\n\\qquad\nB'_{\\pi,\\nu}=\\begin{cases}\n1-\\mu_a & \\pi=\\nu=(a,a),\\\\\n1 & \\pi=(\\nu_2,\\nu_1),\\ \\nu_1>\\nu_2,\\\\\n0 & \\text{otherwise}.\n\\end{cases}\n$$\nFor a block beginning at position $j$, put\n$$\n\\mathcal B_i=I_N^{\\otimes(j+i-2)}\\otimes B\\otimes I_N^{\\otimes(n-j-i)},\\qquad\n\\mathcal B'_i=I_N^{\\otimes(j+i-2)}\\otimes B'\\otimes I_N^{\\otimes(n-j-i)}\n$$\nwhen $1\\le i\\le n-j$. These are real matrices indexed by $W$; they act at positions $j+i-1,j+i$ (numbered from $1$). Starting from $\\mathfrak A_0=I_{N^n}$, recursively define\n$$\n\\mathfrak A_k=I_{N^n}-\\mathcal B_{k+1}\\mathfrak A_{k-1}^{-1}\\mathcal B'_k\\qquad(k\\ge1).\n$$\nProve that for every $N,n,j,k$ with $N\\ge1$, $n\\ge2$, $j\\ge1$, $k\\ge0$, and $j+k+1\\le n$, and every $\\mu\\in[0,1]^N$, the recursion is well-defined through step $k$ and $\\mathfrak A_k$ is invertible.",
+      "title": "Lee’s conjecture on invertibility of multispecies long-range swap reduction operators"
+    },
+    "zh": {
+      "contribution": "目标用以物种词为指标的有限实矩阵表达整个闭参数立方体上的猜想，明确给出局部矩阵元素、相邻嵌入与消元递归。",
+      "credit": "Eunghyun Lee 在 arXiv:2604.12136v1 的 Remark 3.1 提出猜想，并在该版证明二值参数及若干特殊组成情形。完整有限矩阵命题的形式化证明归于 TrureTuring 的固定声明 LeeReductionInvertibility.result。",
+      "motivation": "约化算子的可逆性是 Lee 将多粒子动力学化为双粒子相互作用所需的条件。论文同时给出了散射矩阵的 Yang–Baxter 方程。",
+      "statement": "设物种数 $N\\ge1$，粒子数 $n\\ge2$，记 $W=\\{1,\\ldots,N\\}^n$，并为每种物种 $a$ 选取参数 $\\mu_a\\in[0,1]$。定义两个实 $N^2\\times N^2$ 矩阵 $B$ 和 $B'$，行指标 $\\pi=(\\pi_1,\\pi_2)$ 与列指标 $\\nu=(\\nu_1,\\nu_2)$ 均为物种对：\n$$\nB_{\\pi,\\nu}=\\begin{cases}\n\\mu_a & \\pi=\\nu=(a,a),\\\\\n1 & \\pi=(\\nu_2,\\nu_1),\\ \\nu_1<\\nu_2,\\\\\n0 & \\text{其他情况},\n\\end{cases}\n\\qquad\nB'_{\\pi,\\nu}=\\begin{cases}\n1-\\mu_a & \\pi=\\nu=(a,a),\\\\\n1 & \\pi=(\\nu_2,\\nu_1),\\ \\nu_1>\\nu_2,\\\\\n0 & \\text{其他情况}.\n\\end{cases}\n$$\n对起始位置为 $j$ 的粒子块，当 $1\\le i\\le n-j$ 时，定义\n$$\n\\mathcal B_i=I_N^{\\otimes(j+i-2)}\\otimes B\\otimes I_N^{\\otimes(n-j-i)},\\qquad\n\\mathcal B'_i=I_N^{\\otimes(j+i-2)}\\otimes B'\\otimes I_N^{\\otimes(n-j-i)}.\n$$\n它们是以 $W$ 为行列指标的实矩阵，仅作用于从 $1$ 开始编号的相邻位置 $j+i-1,j+i$。从 $\\mathfrak A_0=I_{N^n}$ 出发，递归定义\n$$\n\\mathfrak A_k=I_{N^n}-\\mathcal B_{k+1}\\mathfrak A_{k-1}^{-1}\\mathcal B'_k\\qquad(k\\ge1).\n$$\n证明对所有满足 $N\\ge1$、$n\\ge2$、$j\\ge1$、$k\\ge0$ 和 $j+k+1\\le n$ 的整数，以及任意 $\\mu\\in[0,1]^N$，该递归直到第 $k$ 步都有定义，且 $\\mathfrak A_k$ 可逆。",
+      "title": "Lee 关于多物种长程交换约化算子可逆性的猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-062048-1B4C-LeeReductionOperatorInvertibility",
+  "review_scope": {
+    "boundary_cases": "The lower bounds allow one species, two particles and the identity step. The terminal-position equality is permitted, as are all independent parameter choices at 0 and 1.",
+    "correspondence": {
+      "conclusion": "Every specified reduction matrix is a unit in the ring of finite real matrices. The same assertion at earlier indices provides the inverses required to define the recursion.",
+      "correspondence": "Order-preserving relabeling identifies the species sets. An adjacent word transposition implements the local swap, and the primed and unprimed row tests translate the paper’s opposite column inequalities.",
+      "definitions": "Equation (7), p. 10 gives local real matrices B and B′. Lemma 3.4 and Eq. (26), p. 17 give the adjacent embeddings. Equation (28), p. 18 fixes the base and recursion.",
+      "hypotheses": "The block constraints are N≥1, n≥2, j≥1, k≥0 and j+k+1≤n. The vector assigns each of the N species an independent real number in [0,1].",
+      "reviewer": "site-review-VEgqfh1KCdgRhblE3WaYRzn41zh0HlrCsW2UroOC0_Q",
+      "scope": "The target covers all finite word matrices and species compositions in Lee’s conjecture. The paper states the spectral-radius computation as numerical evidence for small systems and proves the Yang–Baxter identity separately.",
+      "source_statement": "Eunghyun Lee, arXiv:2604.12136v1, Remark 3.1, p. 18 after Eq. (28), conjectures invertibility of the reduction matrices for all parameters in the closed unit interval."
+    },
+    "dependencies": "The target uses Mathlib for finite index types, real matrices, transposition of indices, the nonsingular inverse and IsUnit. The later positive proof can cite the fixed TrureTuring declaration.",
+    "domains": "Dimensions, positions and recursion indices are natural numbers. Matrices have real entries and both row and column types are Fin n → Fin N.",
+    "nonvacuity": "The premises admit N=2, n=3, j=1, k=1 and parameters 0 and 1/2, where both factors are embedded at legal adjacent positions and the first recursive step is present.",
+    "preparer": "site-publication-d8824c54d2f09fa6704e3db19731d3319b771213",
+    "reviewer": "site-review-VEgqfh1KCdgRhblE3WaYRzn41zh0HlrCsW2UroOC0_Q",
+    "source_sha256": "1b3e2db783d883b736daae8aa6180382e08bf069368844cf58f19c2064493d1c",
+    "target_digest": "51bb9118676b6c8b2716da7cd397ffa11f9f0958166fa4a7204b0be9ef2f8ee1"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Eunghyun Lee"
+    ],
+    "locator": "Remark 3.1, p. 18 (PDF p. 18), immediately after Eq. (28). The local matrices are defined in Eq. (7), p. 10, and their embeddings in Lemma 3.4, Eq. (26), p. 17.",
+    "path": "README.md",
+    "prior_credit": "Lee posed the conjecture in Remark 3.1 of arXiv:2604.12136v1. The source proves binary parameters and several special continuous-parameter compositions. The TrureTuring fixed theorem LeeReductionInvertibility.result proves the full real-matrix claim on the closed parameter cube.",
+    "revision": "d8824c54d2f09fa6704e3db19731d3319b771213",
+    "sha256": "1b3e2db783d883b736daae8aa6180382e08bf069368844cf58f19c2064493d1c"
+  },
+  "source_digest": "1b3e2db783d883b736daae8aa6180382e08bf069368844cf58f19c2064493d1c",
+  "sources": {
+    "README.md": {
+      "sha256": "1b3e2db783d883b736daae8aa6180382e08bf069368844cf58f19c2064493d1c"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\n\nnoncomputable def LeeReductionTarget.weight {N : ℕ} (μ : Fin N → ℝ) (a b : Fin N) : ℝ :=\n  if a = b then μ a else if b < a then 1 else 0\n\nnoncomputable def LeeReductionTarget.weightPrime {N : ℕ} (μ : Fin N → ℝ) (a b : Fin N) : ℝ :=\n  if a = b then 1 - μ a else if a < b then 1 else 0\n\ndef LeeReductionTarget.swapWord {N n : ℕ} (s : ℕ) (h : s + 1 < n)\n    (w : Fin n → Fin N) : Fin n → Fin N :=\n  w ∘ Equiv.swap ⟨s, by omega⟩ ⟨s + 1, h⟩\n\nnoncomputable def LeeReductionTarget.calB {N n : ℕ} (μ : Fin N → ℝ)\n    (j i : ℕ) : Matrix (Fin n → Fin N) (Fin n → Fin N) ℝ := by\n  classical\n  exact if h : j + i - 2 + 1 < n then\n    fun π ν =>\n      if LeeReductionTarget.swapWord (j + i - 2) h π = ν then\n        LeeReductionTarget.weight μ (π ⟨j + i - 2, by omega⟩) (π ⟨j + i - 2 + 1, h⟩)\n      else 0\n    else 0\n\nnoncomputable def LeeReductionTarget.calBprime {N n : ℕ} (μ : Fin N → ℝ)\n    (j i : ℕ) : Matrix (Fin n → Fin N) (Fin n → Fin N) ℝ := by\n  classical\n  exact if h : j + i - 2 + 1 < n then\n    fun π ν =>\n      if LeeReductionTarget.swapWord (j + i - 2) h π = ν then\n        LeeReductionTarget.weightPrime μ (π ⟨j + i - 2, by omega⟩) (π ⟨j + i - 2 + 1, h⟩)\n      else 0\n    else 0\n\nnoncomputable def LeeReductionTarget.A {N n : ℕ} (μ : Fin N → ℝ)\n    (j : ℕ) : ℕ → Matrix (Fin n → Fin N) (Fin n → Fin N) ℝ\n  | 0 => 1\n  | k + 1 => 1 - LeeReductionTarget.calB μ j (k + 2) * (LeeReductionTarget.A μ j k)⁻¹ * LeeReductionTarget.calBprime μ j (k + 1)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (N n j k : ℕ), 1 ≤ N → 2 ≤ n → 1 ≤ j →\n    j + k + 1 ≤ n → ∀ μ : Fin N → ℝ, (∀ a, 0 ≤ μ a ∧ μ a ≤ 1) →\n      IsUnit (LeeReductionTarget.A (n := n) μ j k)\n",
+    "state": "preparing",
+    "target_digest": "51bb9118676b6c8b2716da7cd397ffa11f9f0958166fa4a7204b0be9ef2f8ee1"
+  },
+  "target_id": "proposition"
+}

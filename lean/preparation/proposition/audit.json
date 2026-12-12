@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The cardinality N^n is positive even for N=1. The parameter assumptions include both endpoints per label and mixed endpoint and interior choices.",
+      "clause": "species-and-parameters",
+      "conclusion": "The assertion therefore covers the real word-indexed matrix for every parameter vector and every species composition.",
+      "definitions": "The label map a ↦ a+1 identifies Fin N with the paper’s species labels. Applying it at each position identifies Fin n → Fin N with W.",
+      "dependencies": "The index set uses Mathlib finite types and function types, giving finite square matrices over the reals.",
+      "hypotheses": "For each label separately the hypothesis supplies 0 ≤ μ a and μ a ≤ 1, allowing independent choices throughout the closed cube.",
+      "nonvacuity": "For example N=2 and n=3 admit distinct label parameters 0 and 1/2 and include words with two different species.",
+      "quantifiers": "The natural binders include each positive number of species and each particle count of at least two, together with every species-to-real function.",
+      "scope_and_credit": "Equation (7) and Remark 3.1 use Lee’s species labels and closed parameter range. The monotone relabeling preserves all ordered comparisons.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal labels take the first branch, including μ a=0 or μ a=1. A descending row with distinct labels has an ascending swapped column.",
+      "clause": "local-B",
+      "conclusion": "The local B entry is μ a on the equal pair, one on eligible distinct swapped pairs, and zero on all remaining entries.",
+      "definitions": "The embedding requires the column word to equal the row word with the adjacent entries swapped. For row labels a,b the test b<a is the paper’s column test ν₁<ν₂.",
+      "dependencies": "The finite label order and the swapWord equality in calB give the ordered test and the required Kronecker deltas outside the active pair.",
+      "hypotheses": "On an equal-label row the swapped column is the row itself, and the species parameter μ a provides the diagonal weight.",
+      "nonvacuity": "With labels 1 and 2, B assigns one to row (2,1), column (1,2), which distinguishes the strict branches.",
+      "quantifiers": "The entry rule applies to every ordered pair of species in the row and every ordered pair in the column.",
+      "scope_and_credit": "The unprimed entry is from Lee’s Eq. (7), p. 10. The Lean definition expresses that entry as a row-based weight.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The diagonal weights at μ a=0 and μ a=1 are one and zero, respectively. For distinct labels equality of the two labels is excluded by the strict branch.",
+      "clause": "local-Bprime",
+      "conclusion": "The primed entry is 1−μ a for the equal pair, one for the eligible distinct swapped pair, and zero otherwise.",
+      "definitions": "Under the same column-swap requirement, a<b for the row labels corresponds to the paper’s strict descending column test ν₁>ν₂.",
+      "dependencies": "The definition uses real subtraction and the finite label order. The primed embedding enforces the same swap equality away from the local weight.",
+      "hypotheses": "For equal adjacent labels, the paper’s λ label is fixed by μ through λ=1−μ, using the same closed-interval parameters.",
+      "nonvacuity": "With labels 1 and 2, B′ assigns one to row (1,2), column (2,1), giving a concrete instance of this entry convention.",
+      "quantifiers": "The primed rule is a separate entry definition for every ordered row pair and ordered column pair of species labels.",
+      "scope_and_credit": "The complementary diagonal and the reversed strict inequality both come from Lee’s Eq. (7), p. 10.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At j=i=1 the left tensor power has exponent zero. At i=n−j the right exponent is zero and the active pair ends at the last position.",
+      "clause": "adjacent-embeddings",
+      "conclusion": "The word-indexed calB and calBprime matrices give the two Kronecker embeddings with I_N before and after their active pair.",
+      "definitions": "The left and right identities impose coordinate equality outside the selected pair. The transposition acts at zero-based j+i−2 and j+i−1.",
+      "dependencies": "The implementation uses the finite transposition Equiv.swap. A test on the larger zero-based index gives the bound for both Fin indices.",
+      "hypotheses": "From j≥1 and 1≤i≤n−j both identity exponents are nonnegative and the right active position is in range.",
+      "nonvacuity": "Taking n=4, j=2 and i=1 makes positions 2 and 3 active, with one unchanged word coordinate on each side.",
+      "quantifiers": "For each legal block start j, the embedding ranges over 1 ≤ i ≤ n−j and assigns entries to all pairs of length-n words.",
+      "scope_and_credit": "Lemma 3.4, Eq. (26), p. 17 gives the embeddings and one-based pair positions for Lee’s elimination procedure.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The smallest allowed n is two, for which j=1 and k=0 give the identity case, including the one-species case.",
+      "clause": "initial-pivot",
+      "conclusion": "The initial value is I of order N^n and hence has an inverse for every admissible instance.",
+      "definitions": "The Lean numeral one in this matrix ring is the identity on all words in Fin n → Fin N.",
+      "dependencies": "The initialization relies on the square matrix ring identity supplied by Mathlib for finite word indices.",
+      "hypotheses": "The condition for k=0 becomes j+1≤n and is compatible with a block beginning at the penultimate position.",
+      "nonvacuity": "At N=1, n=2, j=1 and k=0 the assertion concerns the one-by-one real identity matrix.",
+      "quantifiers": "The index zero is included for each legal block start and each choice of dimensions and parameters.",
+      "scope_and_credit": "The base clause comes from Lee’s Eq. (28), p. 18 and preserves the initial step at index zero.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At ℓ=1 the inverse is that of the identity. The final possible index ℓ=n−j−1 uses its left factor at the last legal embedding.",
+      "clause": "recursive-pivot",
+      "conclusion": "Every earlier pivot is a unit by the universally quantified conclusion, so the total Lean inverse agrees with the ordinary inverse whenever it occurs on a legal step.",
+      "definitions": "At Lean index k+1 the factor order is calB at k+2, inverse of A at k, and calBprime at k+1, subtracted from the identity.",
+      "dependencies": "Matrix multiplication and Mathlib’s inverse for square real matrices implement the term. The bounded induction on ℓ links the total definition to the original recursion.",
+      "hypotheses": "For the positive step ℓ, j+ℓ+1≤n ensures both adjacent embeddings are legal. Earlier indices satisfy the same inequality with their smaller index.",
+      "nonvacuity": "For n=3, j=1 and ℓ=1 the formula acts on two distinct adjacent pairs and the recurrence gives I−calB₂ calBprime₁.",
+      "quantifiers": "For each positive legal pivot index ℓ the recursion uses index ℓ−1 of the family and operator indices ℓ+1 and ℓ.",
+      "scope_and_credit": "The formal recurrence follows the displayed Eq. (28) on p. 18 of Lee’s paper, including its primed right factor.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The scope contains N=1, k=0, both parameter endpoints, all compositions, and equality in the terminal-position bound j+k+1≤n.",
+      "clause": "universal-invertibility",
+      "conclusion": "The proposition asserts invertibility positively for every legal pivot. Applying the same quantifier at each smaller index supplies the recursion’s previous inverses.",
+      "definitions": "In the finite real square matrix ring, IsUnit expresses the existence of an ordinary two-sided inverse.",
+      "dependencies": "The displayed target depends on Mathlib and the local matrix definitions. The independent TrureTuring theorem is evidence for a later proof submission.",
+      "hypotheses": "The inequalities select legal adjacent positions, and the componentwise closed interval conditions place the full vector in [0,1]^N.",
+      "nonvacuity": "For N=2, n=3, j=1, k=1 and parameter values 0 and 1/2 the antecedents hold and the recursive matrix has eight row and column indices.",
+      "quantifiers": "The target universally quantifies N, n, j, k and an arbitrary real value for every species label, with the natural bounds printed in the statement.",
+      "scope_and_credit": "Lee posed the full closed-cube conjecture in Remark 3.1. The source verifies binary parameters and special continuous compositions. TrureTuring supplies the full finite matrix proof.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "ce59e83f6ac0ccf34393f8bce8e2494508a80099f609051979c76718ba96b324",
+  "repository": "lean4human/L4H-20261210-062048-1B4C-LeeReductionOperatorInvertibility",
+  "reviewer_operation": "site-review-VEgqfh1KCdgRhblE3WaYRzn41zh0HlrCsW2UroOC0_Q",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen manuscript states the complete finite matrix question corresponding to Lee’s Remark 3.1. The clauses account for the closed parameter cube and every species word, both local matrices from Eq. (7), the legal adjacent embeddings from Lemma 3.4, the identity and ordered inverse recursion from Eq. (28), and the positive invertibility assertion. The bound on the final index holds at all smaller indices as well, so the single universally quantified IsUnit assertion captures every inverse required by the paper.",
+  "source_digest": "1b3e2db783d883b736daae8aa6180382e08bf069368844cf58f19c2064493d1c",
+  "target_id": "proposition"
+}

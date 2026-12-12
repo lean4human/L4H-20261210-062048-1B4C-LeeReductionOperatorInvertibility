@@ -24,6 +24,30 @@
           "value": "该猜想消除命题 2.2 中从多粒子动力学约化到双粒子相互作用的可逆性前提，使之适用于任意物种组成。结合原文的 Yang–Baxter 方程定理，可得到整个闭参数立方体内模型的可积性。"
         }
       },
+      "review": {
+        "boundary_cases": "The lower bounds allow one species, two particles and the identity step. The terminal-position equality is permitted, as are all independent parameter choices at 0 and 1.",
+        "correspondence": {
+          "conclusion": "Every specified reduction matrix is a unit in the ring of finite real matrices. The same assertion at earlier indices provides the inverses required to define the recursion.",
+          "correspondence": "Order-preserving relabeling identifies the species sets. An adjacent word transposition implements the local swap, and the primed and unprimed row tests translate the paper’s opposite column inequalities.",
+          "definitions": "Equation (7), p. 10 gives local real matrices B and B′. Lemma 3.4 and Eq. (26), p. 17 give the adjacent embeddings. Equation (28), p. 18 fixes the base and recursion.",
+          "hypotheses": "The block constraints are N≥1, n≥2, j≥1, k≥0 and j+k+1≤n. The vector assigns each of the N species an independent real number in [0,1].",
+          "reviewer": "site-review-VEgqfh1KCdgRhblE3WaYRzn41zh0HlrCsW2UroOC0_Q",
+          "scope": "The target covers all finite word matrices and species compositions in Lee’s conjecture. The paper states the spectral-radius computation as numerical evidence for small systems and proves the Yang–Baxter identity separately.",
+          "source_statement": "Eunghyun Lee, arXiv:2604.12136v1, Remark 3.1, p. 18 after Eq. (28), conjectures invertibility of the reduction matrices for all parameters in the closed unit interval."
+        },
+        "dependencies": "The target uses Mathlib for finite index types, real matrices, transposition of indices, the nonsingular inverse and IsUnit. The later positive proof can cite the fixed TrureTuring declaration.",
+        "domains": "Dimensions, positions and recursion indices are natural numbers. Matrices have real entries and both row and column types are Fin n → Fin N.",
+        "evidence": {
+          "audit_sha256": "8df043c03003708ba419a039b8f612862c10793174cc06061cc3046df3df25ac",
+          "owner_pull_request": 1,
+          "proposal_sha256": "ce59e83f6ac0ccf34393f8bce8e2494508a80099f609051979c76718ba96b324"
+        },
+        "nonvacuity": "The premises admit N=2, n=3, j=1, k=1 and parameters 0 and 1/2, where both factors are embedded at legal adjacent positions and the first recursive step is present.",
+        "preparer": "site-publication-d8824c54d2f09fa6704e3db19731d3319b771213",
+        "reviewer": "site-review-VEgqfh1KCdgRhblE3WaYRzn41zh0HlrCsW2UroOC0_Q",
+        "source_sha256": "1b3e2db783d883b736daae8aa6180382e08bf069368844cf58f19c2064493d1c",
+        "target_digest": "51bb9118676b6c8b2716da7cd397ffa11f9f0958166fa4a7204b0be9ef2f8ee1"
+      },
       "source": {
         "authors": [
           "Eunghyun Lee"
@@ -34,7 +58,7 @@
         "revision": "d8824c54d2f09fa6704e3db19731d3319b771213",
         "sha256": "1b3e2db783d883b736daae8aa6180382e08bf069368844cf58f19c2064493d1c"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "51bb9118676b6c8b2716da7cd397ffa11f9f0958166fa4a7204b0be9ef2f8ee1"
     }
   }
