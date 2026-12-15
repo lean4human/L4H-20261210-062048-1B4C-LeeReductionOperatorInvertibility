@@ -34,7 +34,8 @@ private theorem lee_calB_eq {N n : ℕ} (μ : Fin N → ℝ) (j i : ℕ)
   simp only [calB_mulVec μ j i h] at he
   rw [← he]
   simp [LeeReductionTarget.calB, h, lee_weight_eq, LeeReductionTarget.swapWord,
-    swapWord, mul_ite]
+    swapWord]
+  split <;> rename_i hswap <;> simp [hswap]
 
 private theorem lee_calBprime_eq {N n : ℕ} (μ : Fin N → ℝ) (j i : ℕ)
     (h : j + i - 2 + 1 < n) :
@@ -48,7 +49,8 @@ private theorem lee_calBprime_eq {N n : ℕ} (μ : Fin N → ℝ) (j i : ℕ)
   simp only [calBprime_mulVec μ j i h] at he
   rw [← he]
   simp [LeeReductionTarget.calBprime, h, lee_weightPrime_eq, LeeReductionTarget.swapWord,
-    swapWord, mul_ite]
+    swapWord]
+  split <;> rename_i hswap <;> simp [hswap]
 
 private theorem lee_A_eq {N n : ℕ} (μ : Fin N → ℝ) (j : ℕ) (hj : 1 ≤ j) :
     ∀ k, j + k + 1 ≤ n →
